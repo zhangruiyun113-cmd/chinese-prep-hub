@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>華語教學備課工具箱</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background-color: #f6f7f9;
+      color: #222;
+      line-height: 1.6;
+      padding: 32px 20px 60px;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    header {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      margin-bottom: 28px;
+      border-left: 6px solid #2b6cb0;
+    }
+    header h1 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+      color: #1a202c;
+    }
+    header p {
+      color: #555;
+      font-size: 0.95rem;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 26px 0 14px;
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #2d3748;
+      font-weight: 600;
+    }
+    .badge-custom {
+      background: #ebf8ff;
+      color: #2b6cb0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #edf2f7;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
+    }
+    .card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      color: #1a202c;
+    }
+    .card p {
+      font-size: 0.88rem;
+      color: #5a6577;
+      margin-bottom: 16px;
+    }
+    .btn {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      background: #2b6cb0;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: background 0.15s ease;
+    }
+    .btn:hover {
+      background: #234e7d;
+    }
+    .btn-todo {
+      background: #a0aec0;
+      pointer-events: none;
+    }
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>華語教學備課工具箱</h1>
+      <p>整合生詞、語法、教材比對、課堂互動與聽力練習輔助工具，協助華語教師快速完成備課。</p>
+    </header>
+
+    <h2>基礎備課工具 <span class="badge">必備 5 項</span></h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <h3>1. 生詞簡報製作提示詞生成器</h3>
+          <p>輸入生詞與學習者程度，一鍵產生可用於 AI 簡報工具的生詞教學提示詞。</p>
+        </div>
+        <a class="btn" href="vocab-prompt.html" target="_blank">開啟工具</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>2. 語法點簡報製作提示詞生成器</h3>
+          <p>輸入語法點與程度，快速產出包含結構說明、例句與練習的簡報提示詞。</p>
+        </div>
+        <a class="btn" href="grammar-prompt.html" target="_blank">開啟工具</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>3. 生詞示意表徵圖／影片生成器</h3>
+          <p>將抽象或具體生詞轉為適合課堂視覺化呈現的圖像／短影音提示詞。</p>
+        </div>
+        <a class="btn" href="visual-prompt.html" target="_blank">開啟工具</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>4. 教材比對／等級查詢入口</h3>
+          <p>快速前往國教院詞彙／能力基準查詢資源，並提供簡易詞彙檢核輔助。</p>
+        </div>
+        <a class="btn" href="level-check.html" target="_blank">開啟工具</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>5. Information Gap 工作單生成器</h3>
+          <p>輸入主題或對話內容，產出 Student A / Student B 資訊差口語練習單。</p>
+        </div>
+        <a class="btn" href="infogap.html" target="_blank">開啟工具</a>
+      </div>
+    </div>
+
+    <h2>自創教學輔助工具 <span class="badge badge-custom">進階自主發想</span></h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <h3>6. 《當代》生詞與教材比對小幫手</h3>
+          <p>比對輸入詞彙或課文與《當代中文課程》1、2 冊詞彙表的出現狀況。</p>
+        </div>
+        <a class="btn" href="dangdai-match.html" target="_blank">開啟工具</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>7. 聽力／字幕挖空互動練習器</h3>
+          <p>貼上聽力逐字稿或字幕，自動產生挖空練習與可複製使用的互動題目。</p>
+        </div>
+        <a class="btn" href="listening-cloze.html" target="_blank">開啟工具</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>8. 備課補充小工具（待補齊第 8 項）</h3>
+          <p>可依需求再加入一項簡單小工具，確保連結總數達 8 個以上。</p>
+        </div>
+        <a class="btn btn-todo" href="#">建置中</a>
+      </div>
+    </div>
+
+    <footer>
+      L2 華語備課輔助系統｜純靜態網頁整合版
+    </footer>
+  </div>
+</body>
+</html>
