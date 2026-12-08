@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生詞簡報製作提示詞生成器</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background-color: #f6f7f9;
+      color: #222;
+      line-height: 1.6;
+      padding: 32px 20px 60px;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      border-top: 6px solid #2b6cb0;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .back-link {
+      font-size: 0.88rem;
+      color: #2b6cb0;
+      text-decoration: none;
+    }
+    .back-link:hover { text-decoration: underline; }
+    h1 { font-size: 1.45rem; margin-bottom: 6px; color: #1a202c; }
+    .desc { font-size: 0.92rem; color: #555; margin-bottom: 22px; }
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      color: #2d3748;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: #2b6cb0; color: #fff; }
+    .btn-primary:hover { background: #234e7d; }
+    .btn-copy { background: #edf2f7; color: #2d3748; }
+    .btn-copy:hover { background: #e2e8f0; }
+    .output-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .status {
+      font-size: 0.85rem;
+      color: #2f855a;
+      margin-left: 8px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <a class="back-link" href="index.html">← 返回備課工具箱首頁</a>
+    </div>
+    <h1>生詞簡報製作提示詞生成器</h1>
+    <p class="desc">輸入本課生詞與學習者程度，一鍵生成可貼入 ChatGPT、Claude 或 Gamma 的華語教學簡報提示詞。</p>
+
+    <div class="row">
+      <div class="form-group">
+        <label for="level">學習者華語程度（TBCL / TOCFL）</label>
+        <select id="level">
+          <option value="零起點 / Novice（初級上，約 150-300 詞）">零起點 / Novice（初級上）</option>
+          <option value="入門級 / Band A Level 1（基礎生活對話）" selected>入門級 / Band A Level 1（基礎生活）</option>
+          <option value="基礎級 / Band A Level 2（日常事務溝通）">基礎級 / Band A Level 2（日常事務）</option>
+          <option value="進階級 / Band B Level 3（具體與抽象話題）">進階級 / Band B Level 3（中級進階）</option>
+          <option value="高階級 / Band B Level 4（流利討論與成語運用）">高階級 / Band B Level 4（中高級）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="topic">單元主題（選填）</label>
+        <input type="text" id="topic" placeholder="例如：點餐與飲料、問路與交通" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="vocab">輸入生詞列表（可用頓號、逗號或換行分隔）</label>
+      <textarea id="vocab" rows="4" placeholder="例如：&#10;點菜、菜單、推薦、辣、結帳"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="extra">教學重點補充（選填）</label>
+      <input type="text" id="extra" placeholder="例如：需要繁體字＋漢語拼音、附常見搭配詞、每張投影片加一個互動提問" />
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary" onclick="generatePrompt()">生成簡報提示詞</button>
+      <button class="btn-copy" onclick="copyPrompt()">一鍵複製結果</button>
+      <span id="copyStatus" class="status"></span>
+    </div>
+
+    <div class="output-box">
+      <label for="result">生成的 AI 簡報提示詞：</label>
+      <textarea id="result" rows="11" readonly placeholder="點擊上方「生成簡報提示詞」後，內容將顯示於此..."></textarea>
+    </div>
+  </div>
+
+  <script>
+    function generatePrompt() {
+      const level = document.getElementById("level").value;
+      const topic = document.getElementById("topic").value.trim() || "日常華語會話";
+      const vocabRaw = document.getElementById("vocab").value.trim();
+      const extra = document.getElementById("extra").value.trim() || "請控制例句難度，避免使用超出該程度的生僻詞。";
+
+      if (!vocabRaw) {
+        alert("請先輸入至少一個生詞！");
+        return;
+      }
+
+      const vocabList = vocabRaw.split(/[\n,，、;；]+/).map(v => v.trim()).filter(Boolean);
+
+      const promptText = `你是一位專業的對外華語教師與教材設計師。請為我設計一份「${topic}」單元的生詞教學簡報大綱（可直接用於 Gamma 或投影片製作）。
+
+【教學對象程度】
+${level}
+
+【目標生詞清單】（共 ${vocabList.length} 個）
+${vocabList.map((w, i) => `${i + 1}. ${w}`).join("\n")}
+
+【每張生詞投影片必備結構】
+請為「每一個生詞」獨立設計一張投影片，內容須包含：
+1. 詞彙呈現：繁體中文 ＋ 漢語拼音（標註正確聲調）＋ 詞性標示
+2. 簡易釋義：符合「${level}」理解能力的白話解釋（可附簡短英文輔助對照）
+3. 常用搭配詞（Collocations）：2～3 組高頻實用短語
+4. 情境例句：2 句貼近真實生活對話的例句（附拼音）
+5. 視覺與互動設計建議：建議搭配的示意圖片畫面，以及 1 個能讓學生在課堂上開口回答的「師生互動提問（CCQ / 引導問題）」
+
+【額外教學要求】
+${extra}
+最後請額外新增 1 張「生詞綜合複習小遊戲／配對練習」投影片作為本單元收尾。`;
+
+      document.getElementById("result").value = promptText;
+      document.getElementById("copyStatus").textContent = "";
+    }
+
+    function copyPrompt() {
+      const resultEl = document.getElementById("result");
+      if (!resultEl.value) {
+        alert("請先生成提示詞再複製！");
+        return;
+      }
+      navigator.clipboard.writeText(resultEl.value).then(() => {
+        document.getElementById("copyStatus").textContent = "已複製到剪貼簿！";
+      });
+    }
+  </script>
+</body>
+</html>
