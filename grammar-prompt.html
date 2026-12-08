@@ -1,1 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>語法點簡報製作提示詞生成器</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background-color: #f6f7f9;
+      color: #222;
+      line-height: 1.6;
+      padding: 32px 20px 60px;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      border-top: 6px solid #2b6cb0;
+    }
+    .top-bar { margin-bottom: 16px; }
+    .back-link {
+      font-size: 0.88rem;
+      color: #2b6cb0;
+      text-decoration: none;
+    }
+    .back-link:hover { text-decoration: underline; }
+    h1 { font-size: 1.45rem; margin-bottom: 6px; color: #1a202c; }
+    .desc { font-size: 0.92rem; color: #555; margin-bottom: 22px; }
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      color: #2d3748;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: #2b6cb0; color: #fff; }
+    .btn-primary:hover { background: #234e7d; }
+    .btn-copy { background: #edf2f7; color: #2d3748; }
+    .btn-copy:hover { background: #e2e8f0; }
+    .output-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .status {
+      font-size: 0.85rem;
+      color: #2f855a;
+      margin-left: 8px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <a class="back-link" href="index.html">← 返回備課工具箱首頁</a>
+    </div>
+    <h1>語法點簡報製作提示詞生成器</h1>
+    <p class="desc">輸入目標語法點與學生程度，一鍵生成包含結構說明、情境例句、偏誤提醒與課堂練習的 AI 簡報提示詞。</p>
 
+    <div class="row">
+      <div class="form-group">
+        <label for="level">學習者華語程度</label>
+        <select id="level">
+          <option value="零起點 / Novice（初級上）">零起點 / Novice（初級上）</option>
+          <option value="入門級 / Band A Level 1（基礎生活）" selected>入門級 / Band A Level 1（基礎生活）</option>
+          <option value="基礎級 / Band A Level 2（日常事務）">基礎級 / Band A Level 2（日常事務）</option>
+          <option value="進階級 / Band B Level 3（中級進階）">進階級 / Band B Level 3（中級進階）</option>
+          <option value="高階級 / Band B Level 4（中高級）">高階級 / Band B Level 4（中高級）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="grammar">目標語法點</label>
+        <input type="text" id="grammar" placeholder="例如：把字句、越來越＋形容詞、不但……而且……" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="knownWords">學生已學詞彙參考（選填，可幫助控制例句難度）</label>
+      <input type="text" id="knownWords" placeholder="例如：喝水、買東西、昨天、去學校、喜歡" />
+    </div>
+
+    <div class="form-group">
+      <label for="notes">常見偏誤或教學提醒（選填）</label>
+      <textarea id="notes" rows="3" placeholder="例如：提醒學生把字句後面通常需要其他成分（如動詞＋補語/了）；避免使用太難的成語。"></textarea>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary" onclick="generateGrammarPrompt()">生成語法簡報提示詞</button>
+      <button class="btn-copy" onclick="copyGrammarPrompt()">一鍵複製結果</button>
+      <span id="copyStatus" class="status"></span>
+    </div>
+
+    <div class="output-box">
+      <label for="result">生成的 AI 語法簡報提示詞：</label>
+      <textarea id="result" rows="12" readonly placeholder="點擊上方「生成語法簡報提示詞」後，內容將顯示於此..."></textarea>
+    </div>
+  </div>
+
+  <script>
+    function generateGrammarPrompt() {
+      const level = document.getElementById("level").value;
+      const grammar = document.getElementById("grammar").value.trim();
+      const knownWords = document.getElementById("knownWords").value.trim() || "以該程度常見基礎詞彙為主";
+      const notes = document.getElementById("notes").value.trim() || "請點出學習者常見的語序或使用限制，並提供正確示範。";
+
+      if (!grammar) {
+        alert("請先輸入語法點！");
+        return;
+      }
+
+      const promptText = `你是一位經驗豐富的對外華語教師。請為我設計一份針對「${grammar}」語法點的課堂教學簡報大綱（可直接貼入 Gamma 或簡報工具製作）。
+
+【教學對象程度】
+${level}
+
+【目標語法點】
+${grammar}
+
+【詞彙難度控制】
+盡量使用「${knownWords}」等學生能理解的詞彙編寫例句，避免出現超出程度的新詞干擾理解。
+
+【建議投影片架構】
+1. 情境導入（Lead-in）：設計 1～2 句貼近生活的對話情境，自然帶出「${grammar}」的功能與語用場合。
+2. 句型結構公式：清楚呈現中文句型結構（附拼音與關鍵標記），說明主詞、受詞或補語的位置。
+3. 實用例句示範：提供 3 句由簡入繁的例句（皆附繁體字＋拼音＋簡短語意說明）。
+4. 常見偏誤提醒：列出學習者使用「${grammar}」時最容易犯的錯誤（標示 ✗ 錯誤示範與 ✓ 正確示範），並用簡單易懂的方式說明原因。
+5. 課堂練習活動：設計 3 題填空或改錯題（附解答），以及 1 個能
