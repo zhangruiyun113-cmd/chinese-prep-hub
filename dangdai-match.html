@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《當代》生詞與課文備課小幫手</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background-color: #f6f7f9;
+      color: #222;
+      line-height: 1.6;
+      padding: 32px 20px 60px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      border-top: 6px solid #2b6cb0;
+    }
+    .top-bar { margin-bottom: 16px; }
+    .back-link {
+      font-size: 0.88rem;
+      color: #2b6cb0;
+      text-decoration: none;
+    }
+    .back-link:hover { text-decoration: underline; }
+    h1 { font-size: 1.45rem; margin-bottom: 6px; color: #1a202c; }
+    .desc { font-size: 0.92rem; color: #555; margin-bottom: 22px; }
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      color: #2d3748;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: #2b6cb0; color: #fff; }
+    .btn-primary:hover { background: #234e7d; }
+    .btn-copy { background: #edf2f7; color: #2d3748; }
+    .btn-copy:hover { background: #e2e8f0; }
+    .output-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .status {
+      font-size: 0.85rem;
+      color: #2f855a;
+      margin-left: 8px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <a class="back-link" href="index.html">← 返回備課工具箱首頁</a>
+    </div>
+    <h1>《當代》生詞與課文備課小幫手</h1>
+    <p class="desc">針對華語教材單元與生詞清單，快速整理詞彙分群、教學切入點與 AI 備課提示詞。</p>
+
+    <div class="row">
+      <div class="form-group">
+        <label for="bookStage">教材冊數／階段參考</label>
+        <select id="bookStage">
+          <option value="第一冊（基礎生活與自我介紹）" selected>第一冊（基礎生活與自我介紹）</option>
+          <option value="第二冊（日常作息、交通與購物）">第二冊（日常作息、交通與購物）</option>
+          <option value="第三冊（經驗分享、計畫與建議）">第三冊（經驗分享、計畫與建議）</option>
+          <option value="第四冊以上（觀點表達與文化議題）">第四冊以上（觀點表達與文化議題）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="lessonTitle">課次或單元名稱（選填）</label>
+        <input type="text" id="lessonTitle" placeholder="例如：第一課 你好嗎？、租房子" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="vocabInput">貼上本課生詞或重點詞彙</label>
+      <textarea id="vocabInput" rows="4" placeholder="例如：&#10;哪國人、名字、喜歡、可是、一起、週末"></textarea>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary" onclick="generateDangdaiPrompt()">生成備課整理提示詞</button>
+      <button class="btn-copy" onclick="copyDangdaiPrompt()">一鍵複製結果</button>
+      <span id="copyStatus" class="status"></span>
+    </div>
+
+    <div class="output-box">
+      <label for="result">生成的 AI 備課提示詞：</label>
+      <textarea id="result" rows="11" readonly placeholder="點擊上方「生成備課整理提示詞」後，內容將顯示於此..."></textarea>
+    </div>
+  </div>
+
+  <script>
+    function generateDangdaiPrompt() {
+      const bookStage = document.getElementById("bookStage").value;
+      const lessonTitle = document.getElementById("lessonTitle").value.trim() || "本單元課文";
+      const raw = document.getElementById("vocabInput").value.trim();
+
+      if (!raw) {
+        alert("請先輸入生詞或詞彙內容！");
+        return;
+      }
+
+      const list = raw.split(/[\n,，、;；]+/).map(v => v.trim()).filter(Boolean);
+
+      const promptText = `你是一位熟悉對外華語教材編排與課堂實務的教師。請針對「${bookStage}」的「${lessonTitle}」，協助我整理以下生詞的備課重點：
+
+【生詞清單】（共 ${list.length} 個）
+${list.map((w, i) => `${i + 1}. ${w}`).join("\n")}
+
+【請協助整理項目】
+1. 詞彙語意與功能分群：依詞性或語用情境將生詞分組，方便老師在課堂上成組帶入。
+2. 教學順序建議：建議先教哪幾個詞、哪些詞適合串成同一段情境例句。
+3. 易混淆點與教學提醒：指出學生容易搞混的詞義、搭配或聲調／發音提示。
+4. 課堂暖身／複習活動：提供 1 個簡單好操作的 5 分鐘生詞活動。`;
+
+      document.getElementById("result").value = promptText;
+      document.getElementById("copyStatus").textContent = "";
+    }
+
+    function copyDangdaiPrompt() {
+      const el = document.getElementById("result");
+      if (!el.value) {
+        alert("請先生成提示詞再複製！");
+        return;
+      }
+      navigator.clipboard.writeText(el.value).then(() => {
+        document.getElementById("copyStatus").textContent = "已複製到剪貼簿！";
+      });
+    }
+  </script>
+</body>
+</html>
